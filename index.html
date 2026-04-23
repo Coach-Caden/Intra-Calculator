@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intra-Workout Drink Calculator | Based Coaching</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #171717; font-family: 'Inter', sans-serif; color: #f5f5f5; }
+    .page { min-height: 100vh; background: #171717; }
+
+    .hero {
+      background: #171717; padding: 72px 24px 56px;
+      text-align: center; border-bottom: 1px solid #222;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -100px; left: 50%;
+      transform: translateX(-50%); width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(249,115,22,0.10) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; color: #F97316; margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(44px, 9vw, 76px); font-weight: 900;
+      line-height: 0.93; text-transform: uppercase; color: #f5f5f5; margin-bottom: 20px;
+    }
+    .hero h1 span { color: #F97316; }
+    .hero-sub { font-size: 15px; color: #888; max-width: 460px; margin: 0 auto; line-height: 1.65; }
+
+    .calc-section { max-width: 680px; margin: 0 auto; padding: 48px 24px 0; }
+
+    .card {
+      background: #1c1c1c; border: 1px solid #272727;
+      border-radius: 12px; padding: 28px; margin-bottom: 16px;
+    }
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: #F97316; margin-bottom: 18px;
+    }
+    .section-desc { font-size: 12px; color: #555; margin-top: -12px; margin-bottom: 18px; line-height: 1.5; }
+
+    .bw-row { display: flex; gap: 10px; align-items: stretch; }
+    .bw-input {
+      flex: 1; background: #252525; border: 1px solid #333;
+      border-radius: 8px; padding: 14px 18px;
+      font-size: 22px; font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; color: #f5f5f5; outline: none;
+      transition: border-color 0.2s; min-width: 0;
+    }
+    .bw-input:focus { border-color: #F97316; }
+    .unit-toggle {
+      display: flex; background: #252525; border: 1px solid #333;
+      border-radius: 8px; overflow: hidden; flex-shrink: 0;
+    }
+    .unit-btn {
+      padding: 14px 16px; font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      border: none; background: transparent; color: #555;
+      transition: all 0.15s; letter-spacing: 0.05em;
+    }
+    .unit-btn.active { background: #F97316; color: #fff; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 9px 18px; border-radius: 999px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      cursor: pointer; border: 1px solid #333;
+      background: #252525; color: #888; transition: all 0.15s;
+    }
+    .pill:hover { border-color: #F97316; color: #F97316; }
+    .pill.active { background: #F97316; border-color: #F97316; color: #fff; }
+
+    .water-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .water-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #555; margin-bottom: 10px;
+    }
+    .custom-input {
+      width: 100%; background: #252525; border: 1px solid #333;
+      border-radius: 8px; padding: 11px 14px;
+      font-size: 16px; font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; color: #f5f5f5; outline: none; transition: border-color 0.2s;
+    }
+    .custom-input:focus { border-color: #F97316; }
+    .custom-input::placeholder { color: #444; }
+    .num-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .num-pill {
+      padding: 9px 0; border-radius: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+      border: 1px solid #333; background: #252525; color: #888;
+      transition: all 0.15s; width: 44px; text-align: center;
+    }
+    .num-pill:hover { border-color: #F97316; color: #F97316; }
+    .num-pill.active { background: #F97316; border-color: #F97316; color: #fff; }
+
+    .slider-wrap { margin-top: 4px; }
+    .slider {
+      -webkit-appearance: none; width: 100%; height: 3px;
+      border-radius: 2px; background: #333; outline: none; margin-bottom: 10px;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: #F97316; cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(249,115,22,0.18);
+    }
+    .slider-labels {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: #555;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; letter-spacing: 0.04em;
+    }
+
+    .supp-option {
+      background: #252525; border: 1px solid #333;
+      border-radius: 10px; padding: 16px 20px;
+      cursor: pointer; transition: all 0.15s; margin-bottom: 10px;
+    }
+    .supp-option:last-child { margin-bottom: 0; }
+    .supp-option.active { border-color: #F97316; background: rgba(249,115,22,0.06); }
+    .supp-option-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: #ccc; margin-bottom: 2px;
+    }
+    .supp-option.active .supp-option-title { color: #F97316; }
+    .supp-option-sub { font-size: 12px; color: #555; }
+    .custom-fields { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .custom-fields-3 { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .field-label {
+      font-size: 10px; font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #555; margin-bottom: 6px;
+    }
+
+    .results-card { background: #F97316; border-radius: 12px; padding: 28px; margin-bottom: 16px; }
+    .results-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 20px;
+    }
+    .results-main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .result-block { text-align: center; }
+    .result-value {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(28px, 5vw, 44px); font-weight: 900; color: #fff; line-height: 1;
+    }
+    .result-unit {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px;
+    }
+    .result-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+    .recipe-box { background: rgba(0,0,0,0.18); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+    .recipe-box:last-child { margin-bottom: 0; }
+    .recipe-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.14em; color: rgba(255,255,255,0.5); margin-bottom: 12px;
+    }
+    .recipe-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .recipe-row:last-child { margin-bottom: 0; }
+    .recipe-amount {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 19px; font-weight: 900; color: #fff; flex-shrink: 0; min-width: 72px;
+    }
+    .recipe-desc { font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.45; }
+    .recipe-divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0; }
+
+    .cap-warning {
+      background: rgba(0,0,0,0.22); border-radius: 8px; padding: 12px 14px;
+      font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.55; margin-bottom: 12px;
+    }
+    .cap-warning strong { color: #fff; }
+
+    .conc-bar-wrap { background: rgba(0,0,0,0.18); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .conc-bar-label {
+      display: flex; justify-content: space-between;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: rgba(255,255,255,0.5); margin-bottom: 8px;
+    }
+    .conc-bar-track { background: rgba(0,0,0,0.3); border-radius: 4px; height: 5px; overflow: hidden; }
+    .conc-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+    .conc-note { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 7px; line-height: 1.4; }
+
+    .product-warning {
+      background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 12px 14px; font-size: 12px;
+      color: rgba(255,255,255,0.9); line-height: 1.55; margin-bottom: 12px;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .product-warning-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+    .product-warning strong { color: #fff; display: block; margin-bottom: 2px; }
+
+    .results-placeholder {
+      background: #1c1c1c; border: 1px dashed #2a2a2a; border-radius: 12px;
+      padding: 44px 32px; text-align: center; margin-bottom: 16px;
+      color: #333; font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    }
+
+    .cta-section { max-width: 680px; margin: 0 auto; padding: 0 24px 64px; }
+    .warning-card {
+      background: #1c1c1c; border: 1px solid #272727;
+      border-radius: 12px; padding: 40px 32px; text-align: center;
+    }
+    .warning-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: #555; margin-bottom: 14px;
+    }
+    .warning-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(26px, 5vw, 38px); font-weight: 900;
+      text-transform: uppercase; line-height: 1.05; color: #f5f5f5; margin-bottom: 20px;
+    }
+    .warning-body {
+      color: #666; font-size: 14px; line-height: 1.7; margin-bottom: 16px;
+      max-width: 460px; margin-left: auto; margin-right: auto;
+    }
+    .warning-body:last-of-type { margin-bottom: 28px; }
+    .cta-btn {
+      display: inline-block; background: #F97316; color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 15px 40px; border-radius: 8px;
+      text-decoration: none; transition: background 0.15s, transform 0.1s;
+    }
+    .cta-btn:hover { background: #ea6c0e; transform: translateY(-1px); }
+
+    @media (max-width: 520px) {
+      .results-main { grid-template-columns: 1fr 1fr; }
+      .water-grid { grid-template-columns: 1fr; }
+      .custom-fields { grid-template-columns: 1fr; }
+      .custom-fields-3 { grid-template-columns: 1fr; }
+      .card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const TYPEFORM_URL = "https://form.typeform.com/to/npUqQn55";
+    const GATORADE_CARBS_PER_SCOOP = 60;
+    const GATORADE_SODIUM_PER_SCOOP = 430;
+    const MORTON_SODIUM_PER_QTR_TSP = 290;
+    const SODIUM_TARGET_PER_LITER = 1000;
+    const MAX_CONC = 0.06;
+    const MAX_PRACTICAL_SERVINGS = 15;
+
+    const BOTTLE_SIZES = [
+      { label: "20 oz", oz: 20 },
+      { label: "24 oz", oz: 24 },
+      { label: "32 oz", oz: 32 },
+      { label: "40 oz", oz: 40 },
+      { label: "Custom", oz: null },
+    ];
+
+    const DURATION_OPTIONS = [0.5, 1, 1.5, 2, 2.5, 3];
+
+    function r(val, dec = 1) { return parseFloat(val.toFixed(dec)); }
+
+    function fmtScoops(n) {
+      if (n < 0.1) return "0";
+      const q = Math.round(n * 4) / 4;
+      const whole = Math.floor(q);
+      const frac = r(q - whole, 2);
+      const fracStr = frac < 0.1 ? "" : frac < 0.37 ? "¼" : frac < 0.62 ? "½" : "¾";
+      if (whole === 0) return fracStr || "¼";
+      return fracStr ? `${whole} ${fracStr}` : `${whole}`;
+    }
+
+    function fmtTsp(tsp) {
+      if (tsp < 0.1) return null;
+      const q = Math.round(tsp * 4) / 4;
+      const whole = Math.floor(q);
+      const frac = r(q - whole, 2);
+      const fracStr = frac < 0.1 ? "" : frac < 0.37 ? "¼" : frac < 0.62 ? "½" : "¾";
+      if (whole === 0) return `${fracStr || "¼"} tsp`;
+      return `${whole}${fracStr ? ` ${fracStr}` : ""} tsp`;
+    }
+
+    function calcIntra({ weightKg, phase, sessionType, pace, bottleSizeOz, numBottles, sessionHours,
+      carbSource, customCarbsPerServing, customCarbSodiumPerServing, customCarbServingLabel,
+      sodiumSource, customSodiumPerServing, customSodiumServingLabel }) {
+
+      const totalWaterMl = bottleSizeOz * numBottles * 29.5735;
+      const totalWaterL = totalWaterMl / 1000;
+      const waterPerHrMl = totalWaterMl / sessionHours;
+
+      let idealCarbsPerHr = 37;
+      if (weightKg < 68) idealCarbsPerHr -= 8;
+      else if (weightKg <= 113) idealCarbsPerHr += (weightKg <= 90 ? 0 : 8);
+      else idealCarbsPerHr += 15;
+      if (phase === "cutting") idealCarbsPerHr -= 12;
+      else if (phase === "bulking") idealCarbsPerHr += 12;
+      if (sessionType === "upper") idealCarbsPerHr -= 10;
+      else idealCarbsPerHr += 10;
+      if (pace === "slow") idealCarbsPerHr -= 10;
+      else if (pace === "fast") idealCarbsPerHr += 10;
+      idealCarbsPerHr = Math.min(60, Math.max(15, idealCarbsPerHr));
+
+      const maxCarbsByConc = waterPerHrMl * MAX_CONC;
+      const cappedByConc = idealCarbsPerHr > maxCarbsByConc;
+      const carbsPerHr = Math.min(idealCarbsPerHr, maxCarbsByConc);
+      const totalCarbs = carbsPerHr * sessionHours;
+      const actualConcPct = r((totalCarbs / totalWaterMl) * 100, 1);
+
+      const carbsPerServing = carbSource === "gatorade" ? GATORADE_CARBS_PER_SCOOP : (customCarbsPerServing || 0);
+      const carbSodiumPerServing = carbSource === "gatorade" ? GATORADE_SODIUM_PER_SCOOP : (customCarbSodiumPerServing || 0);
+      const carbServingLabel = carbSource === "gatorade" ? "scoop" : (customCarbServingLabel || "serving");
+
+      let totalCarbServings = 0, carbServingsPerBottle = 0, sodiumFromCarbProduct = 0, carbProductInsufficient = false;
+      if (carbsPerServing > 0) {
+        totalCarbServings = totalCarbs / carbsPerServing;
+        carbServingsPerBottle = totalCarbServings / numBottles;
+        sodiumFromCarbProduct = totalCarbServings * carbSodiumPerServing;
+        carbProductInsufficient = totalCarbServings > MAX_PRACTICAL_SERVINGS;
+      } else { carbProductInsufficient = true; }
+
+      const totalSodiumTarget = totalWaterL * SODIUM_TARGET_PER_LITER;
+      const additionalSodiumNeeded = Math.max(0, totalSodiumTarget - sodiumFromCarbProduct);
+      const mortonTspTotal = (additionalSodiumNeeded / MORTON_SODIUM_PER_QTR_TSP) / 4;
+      const mortonTspPerBottle = mortonTspTotal / numBottles;
+
+      const sodiumPerServing = sodiumSource === "morton" ? MORTON_SODIUM_PER_QTR_TSP * 4 : (customSodiumPerServing || 0);
+
+      let totalSodiumServings = 0, sodiumServingsPerBottle = 0, sodiumProductInsufficient = false;
+      if (sodiumSource === "morton") {
+        totalSodiumServings = mortonTspTotal;
+        sodiumServingsPerBottle = mortonTspPerBottle;
+      } else if (sodiumPerServing > 0) {
+        totalSodiumServings = additionalSodiumNeeded / sodiumPerServing;
+        sodiumServingsPerBottle = totalSodiumServings / numBottles;
+        sodiumProductInsufficient = totalSodiumServings > MAX_PRACTICAL_SERVINGS;
+      } else { sodiumProductInsufficient = true; }
+
+      return {
+        totalWaterMl: Math.round(totalWaterMl), totalWaterL: r(totalWaterL, 2),
+        carbsPerHr: Math.round(carbsPerHr), idealCarbsPerHr: Math.round(idealCarbsPerHr),
+        totalCarbs: Math.round(totalCarbs), cappedByConc, actualConcPct,
+        totalCarbServings: r(totalCarbServings, 1), carbServingsPerBottle: r(carbServingsPerBottle, 2),
+        carbServingLabel, carbProductInsufficient,
+        sodiumFromCarbProduct: Math.round(sodiumFromCarbProduct),
+        sodiumFromCarbProductPerBottle: Math.round(sodiumFromCarbProduct / numBottles),
+        totalSodiumTarget: Math.round(totalSodiumTarget),
+        additionalSodiumNeeded: Math.round(additionalSodiumNeeded),
+        totalSodiumServings: r(totalSodiumServings, 2), sodiumServingsPerBottle: r(sodiumServingsPerBottle, 2),
+        sodiumProductInsufficient, mortonTspTotal: r(mortonTspTotal, 2), mortonTspPerBottle: r(mortonTspPerBottle, 2),
+      };
+    }
+
+    function App() {
+      const [unit, setUnit] = useState("lbs");
+      const [weight, setWeight] = useState("");
+      const [phase, setPhase] = useState(null);
+      const [sessionType, setSessionType] = useState(null);
+      const [pace, setPace] = useState(null);
+      const [bottleSizeIdx, setBottleSizeIdx] = useState(null);
+      const [customBottleOz, setCustomBottleOz] = useState("");
+      const [numBottles, setNumBottles] = useState(null);
+      const [durationIdx, setDurationIdx] = useState(2);
+      const [carbSource, setCarbSource] = useState("gatorade");
+      const [customCarbsPerServing, setCustomCarbsPerServing] = useState("");
+      const [customCarbSodiumPerServing, setCustomCarbSodiumPerServing] = useState("");
+      const [customCarbServingLabel, setCustomCarbServingLabel] = useState("");
+      const [sodiumSource, setSodiumSource] = useState("morton");
+      const [customSodiumMg, setCustomSodiumMg] = useState("");
+      const [customSodiumServingLabel, setCustomSodiumServingLabel] = useState("");
+      const [result, setResult] = useState(null);
+
+      const sessionHours = DURATION_OPTIONS[durationIdx];
+      const selectedBottle = bottleSizeIdx !== null ? BOTTLE_SIZES[bottleSizeIdx] : null;
+      const bottleSizeOz = selectedBottle?.oz ?? (customBottleOz ? parseFloat(customBottleOz) : null);
+      const bottleLabel = bottleSizeOz ? `${bottleSizeOz} oz` : "your bottle";
+      const carbReady = carbSource === "gatorade" || parseFloat(customCarbsPerServing) > 0;
+      const sodiumReady = sodiumSource === "morton" || parseFloat(customSodiumMg) > 0;
+      const isReady = weight && phase && sessionType && pace && bottleSizeOz && numBottles && carbReady && sodiumReady;
+
+      useEffect(() => {
+        if (!isReady) { setResult(null); return; }
+        const w = parseFloat(weight);
+        if (!w || w <= 0) { setResult(null); return; }
+        const weightKg = unit === "lbs" ? w * 0.453592 : w;
+        setResult(calcIntra({
+          weightKg, phase, sessionType, pace, bottleSizeOz, numBottles, sessionHours,
+          carbSource, customCarbsPerServing: parseFloat(customCarbsPerServing) || 0,
+          customCarbSodiumPerServing: parseFloat(customCarbSodiumPerServing) || 0,
+          customCarbServingLabel, sodiumSource,
+          customSodiumPerServing: parseFloat(customSodiumMg) || 0, customSodiumServingLabel,
+        }));
+      }, [weight, unit, phase, sessionType, pace, bottleSizeOz, numBottles, sessionHours,
+          carbSource, customCarbsPerServing, customCarbSodiumPerServing, customCarbServingLabel,
+          sodiumSource, customSodiumMg, customSodiumServingLabel]);
+
+      const concColor = result
+        ? result.actualConcPct >= 5.5 ? "#ef4444" : result.actualConcPct >= 3.5 ? "#eab308" : "#22c55e"
+        : "#22c55e";
+      const carbLabel = carbSource === "gatorade" ? "Gatorade Thirst Quencher powder" : (customCarbServingLabel || "serving(s)");
+      const sodiumLabel = sodiumSource === "morton" ? "Morton Lite Salt" : (customSodiumServingLabel || "serving(s)");
+
+      return (
+        <div className="page">
+          <div className="hero">
+            <div className="eyebrow">Based Coaching</div>
+            <h1>Intra-Workout<br /><span>Drink Calculator</span></h1>
+            <p className="hero-sub">Stop guessing your intra. Get the exact carb and sodium amount you need — dialed to your bodyweight, training phase, and how much water you actually drink.</p>
+          </div>
+
+          <div className="calc-section">
+            <div className="card">
+              <div className="section-label">Your Bodyweight</div>
+              <div className="bw-row">
+                <input className="bw-input" type="number" min="0"
+                  placeholder={unit === "lbs" ? "e.g. 185" : "e.g. 84"}
+                  value={weight} onChange={e => setWeight(e.target.value)} />
+                <div className="unit-toggle">
+                  <button className={`unit-btn ${unit==="lbs"?"active":""}`} onClick={() => setUnit("lbs")}>lbs</button>
+                  <button className={`unit-btn ${unit==="kg"?"active":""}`} onClick={() => setUnit("kg")}>kg</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="section-label">Diet Phase</div>
+              <div className="pill-group">
+                {[["cutting","Cutting"],["maintaining","Maintaining"],["bulking","Bulking"]].map(([v,l]) => (
+                  <button key={v} className={`pill ${phase===v?"active":""}`} onClick={() => setPhase(v)}>{l}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="section-label">Session Type</div>
+              <div className="pill-group">
+                {[["upper","Upper Body"],["lower","Lower Body"]].map(([v,l]) => (
+                  <button key={v} className={`pill ${sessionType===v?"active":""}`} onClick={() => setSessionType(v)}>{l}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="section-label">Training Pace</div>
+              <div className="section-desc">How long are your rest periods?</div>
+              <div className="pill-group">
+                {[["slow","Slow — Long Rest"],["moderate","Moderate"],["fast","Fast — Short Rest"]].map(([v,l]) => (
+                  <button key={v} className={`pill ${pace===v?"active":""}`} onClick={() => setPace(v)}>{l}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="section-label">Your Water Intake</div>
+              <div className="water-grid">
+                <div>
+                  <div className="water-label">How big is your bottle?</div>
+                  <div className="pill-group">
+                    {BOTTLE_SIZES.map((b,i) => (
+                      <button key={i} className={`pill ${bottleSizeIdx===i?"active":""}`} onClick={() => setBottleSizeIdx(i)}>{b.label}</button>
+                    ))}
+                  </div>
+                  {selectedBottle?.oz === null && (
+                    <input className="custom-input" style={{marginTop:10}} type="number" min="0"
+                      placeholder="oz (e.g. 28)" value={customBottleOz} onChange={e => setCustomBottleOz(e.target.value)} />
+                  )}
+                </div>
+                <div>
+                  <div className="water-label">How many bottles this session?</div>
+                  <div className="num-pills">
+                    {[1,2,3,4,5].map(n => (
+                      <button key={n} className={`num-pill ${numBottles===n?"active":""}`} onClick={() => setNumBottles(n)}>{n}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="water-label">
+                Session length — {sessionHours === 0.5 ? "30 min" : `${sessionHours} hr${sessionHours!==1?"s":""}`}
+              </div>
+              <div className="slider-wrap">
+                <input type="range" className="slider" min={0} max={DURATION_OPTIONS.length-1} step={1}
+                  value={durationIdx} onChange={e => setDurationIdx(Number(e.target.value))} />
+                <div className="slider-labels">
+                  {DURATION_OPTIONS.map(d => <span key={d}>{d===0.5?"30m":`${d}h`}</span>)}
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="section-label">Carb Source</div>
+              <div className={`supp-option ${carbSource==="gatorade"?"active":""}`} onClick={() => setCarbSource("gatorade")}>
+                <div className="supp-option-title">Gatorade Thirst Quencher</div>
+                <div className="supp-option-sub">60g carbs · 430mg sodium per 66g scoop — recommended default</div>
+              </div>
+              <div className={`supp-option ${carbSource==="custom"?"active":""}`} onClick={() => setCarbSource("custom")}>
+                <div className="supp-option-title">Other Supplement</div>
+                <div className="supp-option-sub">Enter your product's carb and sodium content per serving</div>
+                {carbSource === "custom" && (
+                  <div className="custom-fields-3" onClick={e => e.stopPropagation()}>
+                    <div>
+                      <div className="field-label">Carbs per serving (g)</div>
+                      <input className="custom-input" type="number" min="0" placeholder="e.g. 25"
+                        value={customCarbsPerServing} onChange={e => setCustomCarbsPerServing(e.target.value)} />
+                    </div>
+                    <div>
+                      <div className="field-label">Sodium per serving (mg)</div>
+                      <input className="custom-input" type="number" min="0" placeholder="e.g. 200"
+                        value={customCarbSodiumPerServing} onChange={e => setCustomCarbSodiumPerServing(e.target.value)} />
+                    </div>
+                    <div>
+                      <div className="field-label">Serving unit</div>
+                      <input className="custom-input" type="text" placeholder="e.g. scoop"
+                        value={customCarbServingLabel} onChange={e => setCustomCarbServingLabel(e.target.value)} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="section-label">Sodium Source</div>
+              <div className={`supp-option ${sodiumSource==="morton"?"active":""}`} onClick={() => setSodiumSource("morton")}>
+                <div className="supp-option-title">Morton Lite Salt</div>
+                <div className="supp-option-sub">290mg sodium per ¼ tsp — easiest option, available everywhere</div>
+              </div>
+              <div className={`supp-option ${sodiumSource==="custom"?"active":""}`} onClick={() => setSodiumSource("custom")}>
+                <div className="supp-option-title">Other Supplement</div>
+                <div className="supp-option-sub">Enter your supplement's sodium content per serving</div>
+                {sodiumSource === "custom" && (
+                  <div className="custom-fields" onClick={e => e.stopPropagation()}>
+                    <div>
+                      <div className="field-label">Sodium per serving (mg)</div>
+                      <input className="custom-input" type="number" min="0" placeholder="e.g. 500"
+                        value={customSodiumMg} onChange={e => setCustomSodiumMg(e.target.value)} />
+                    </div>
+                    <div>
+                      <div className="field-label">Serving unit</div>
+                      <input className="custom-input" type="text" placeholder="e.g. tsp, capsule"
+                        value={customSodiumServingLabel} onChange={e => setCustomSodiumServingLabel(e.target.value)} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {result ? (
+              <div className="results-card">
+                <div className="results-title">Your Intra Formula</div>
+                <div className="results-main">
+                  <div className="result-block">
+                    <div className="result-value">{result.totalCarbs}g</div>
+                    <div className="result-unit">Total Carbs</div>
+                    <div className="result-sub">{result.carbsPerHr}g / hr</div>
+                  </div>
+                  <div className="result-block">
+                    <div className="result-value">{result.totalWaterL}L</div>
+                    <div className="result-unit">Total Water</div>
+                    <div className="result-sub">{result.totalWaterMl} mL</div>
+                  </div>
+                  <div className="result-block">
+                    <div className="result-value">{result.totalSodiumTarget}mg</div>
+                    <div className="result-unit">Sodium Target</div>
+                    <div className="result-sub">for session</div>
+                  </div>
+                </div>
+
+                {result.cappedByConc && (
+                  <div className="cap-warning">
+                    <strong>Note:</strong> Your ideal dose would be {result.idealCarbsPerHr}g/hr, but that exceeds 6% concentration at your water intake. Reduced to {result.carbsPerHr}g/hr. Drink more water per session to use a higher carb dose.
+                  </div>
+                )}
+                {result.carbProductInsufficient && (
+                  <div className="product-warning">
+                    <span className="product-warning-icon">⚠️</span>
+                    <div><strong>You need a higher carb product.</strong> Your current carb source doesn't have enough carbs per serving to hit your target without an impractical number of servings. Switch to a product with more carbs per serving, or use Gatorade Thirst Quencher.</div>
+                  </div>
+                )}
+                {result.sodiumProductInsufficient && (
+                  <div className="product-warning">
+                    <span className="product-warning-icon">⚠️</span>
+                    <div><strong>You need a higher sodium product.</strong> Your current sodium source doesn't have enough sodium per serving to hit your target. Switch to a product with more sodium per serving, or use Morton Lite Salt.</div>
+                  </div>
+                )}
+
+                {!result.carbProductInsufficient && !result.sodiumProductInsufficient && (
+                  <>
+                    <div className="conc-bar-wrap">
+                      <div className="conc-bar-label">
+                        <span>Carb Concentration</span>
+                        <span style={{color: concColor}}>{result.actualConcPct}%</span>
+                      </div>
+                      <div className="conc-bar-track">
+                        <div className="conc-bar-fill" style={{width:`${Math.min(100,(result.actualConcPct/6)*100)}%`, background: concColor}} />
+                      </div>
+                      <div className="conc-note">6% is the absorption ceiling. Below 4% is ideal for most people.</div>
+                    </div>
+
+                    <div className="recipe-box">
+                      <div className="recipe-title">Per Bottle Recipe ({bottleLabel})</div>
+                      <div className="recipe-row">
+                        <div className="recipe-amount">{fmtScoops(result.carbServingsPerBottle)} {result.carbServingLabel}{result.carbServingsPerBottle > 1.12 ? "s" : ""}</div>
+                        <div className="recipe-desc">{carbLabel}</div>
+                      </div>
+                      {result.additionalSodiumNeeded > 0 ? (
+                        <div className="recipe-row">
+                          <div className="recipe-amount">
+                            {sodiumSource === "morton" ? (fmtTsp(result.mortonTspPerBottle) || "—") : r(result.sodiumServingsPerBottle, 1)}
+                          </div>
+                          <div className="recipe-desc">
+                            {sodiumLabel}
+                            {result.sodiumFromCarbProductPerBottle > 0 && ` (carb product already has ~${result.sodiumFromCarbProductPerBottle}mg sodium/bottle)`}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="recipe-row">
+                          <div className="recipe-amount" style={{fontSize:13, color:"rgba(255,255,255,0.5)"}}>No extra salt</div>
+                          <div className="recipe-desc">Your carb product covers the sodium target at this dose</div>
+                        </div>
+                      )}
+                      <hr className="recipe-divider" />
+                      <div className="recipe-row">
+                        <div className="recipe-amount" style={{fontSize:15}}>Fill to {bottleLabel}</div>
+                        <div className="recipe-desc">water — mix well, sip throughout the session</div>
+                      </div>
+                    </div>
+
+                    <div className="recipe-box">
+                      <div className="recipe-title">Full Session — {numBottles} Bottle{numBottles!==1?"s":""}</div>
+                      <div className="recipe-row">
+                        <div className="recipe-amount">{fmtScoops(result.totalCarbServings)} {result.carbServingLabel}{result.totalCarbServings > 1.12 ? "s" : ""}</div>
+                        <div className="recipe-desc">total {carbLabel}</div>
+                      </div>
+                      {result.additionalSodiumNeeded > 0 && (
+                        <div className="recipe-row">
+                          <div className="recipe-amount">
+                            {sodiumSource === "morton" ? (fmtTsp(result.mortonTspTotal) || "—") : r(result.totalSodiumServings, 1)}
+                          </div>
+                          <div className="recipe-desc">total {sodiumLabel} (split evenly across bottles)</div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="results-placeholder">Fill in all fields to see your recipe →</div>
+            )}
+          </div>
+
+          <div className="cta-section">
+            <div className="warning-card">
+              <div className="warning-eyebrow">Before you go</div>
+              <h2 className="warning-heading">This only works if the rest is dialed in.</h2>
+              <p className="warning-body">Intra carbs cover one window of your day. If your training isn't built to pack muscle onto the right areas, or your nutrition the rest of the day is off — the extra calories will just go to waste as fat.</p>
+              <p className="warning-body">If you want training that actually stimulates the muscle well, and nutrition timed around not only individual workouts but where you're at in your training cycle — fill out the application below.</p>
+              <a className="cta-btn" href={TYPEFORM_URL} target="_blank" rel="noopener noreferrer">Apply for Coaching</a>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
